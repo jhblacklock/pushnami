@@ -1,0 +1,70 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: pushnami
+      POSTGRES_PASSWORD: pushnami_secret
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pushnami"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  metrics-service:
+    build: ./metrics-service
+    environment:
+      DATABASE_URL: postgresql://pushnami:pushnami_secret@postgres:5432/metrics_db
+      PORT: "3002"
+      ALLOWED_ORIGIN: http://localhost:3000
+    ports:
+      - "3002:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ab-test-service:
+    build: ./ab-test-service
+    environment:
+      DATABASE_URL: postgresql://pushnami:pushnami_secret@postgres:5432/ab_test_db
+      PORT: "3003"
+    ports:
+      - "3003:3003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  landing-page:
+    build: ./landing-page
+    environment:
+      AB_TEST_SERVICE_URL: http://ab-test-service:3003
+      METRICS_SERVICE_URL: http://metrics-service:3002
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - ab-test-service
+      - metrics-service
+    restart: unless-stopped
+
+  admin-app:
+    build: ./admin-app
+    environment:
+      AB_TEST_SERVICE_URL: http://ab-test-service:3003
+      METRICS_SERVICE_URL: http://metrics-service:3002
+      PORT: "3001"
+    ports:
+      - "3001:3001"
+    depends_on:
+      - ab-test-service
+      - metrics-service
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
