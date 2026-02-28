@@ -9,7 +9,16 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pushnami"]
+      test: ["CMD-SHELL", "pg_isready -U pushnami -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -21,11 +30,19 @@ services:
       DATABASE_URL: postgresql://pushnami:pushnami_secret@postgres:5432/metrics_db
       PORT: "3002"
       ALLOWED_ORIGIN: http://localhost:3000
+      REDIS_URL: redis://redis:6379
     ports:
       - "3002:3002"
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3002/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
 
   ab-test-service:
@@ -33,11 +50,19 @@ services:
     environment:
       DATABASE_URL: postgresql://pushnami:pushnami_secret@postgres:5432/ab_test_db
       PORT: "3003"
+      REDIS_URL: redis://redis:6379
     ports:
       - "3003:3003"
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3003/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
 
   landing-page:
@@ -49,8 +74,10 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      - ab-test-service
-      - metrics-service
+      ab-test-service:
+        condition: service_healthy
+      metrics-service:
+        condition: service_healthy
     restart: unless-stopped
 
   admin-app:
@@ -62,8 +89,25 @@ services:
     ports:
       - "3001:3001"
     depends_on:
-      - ab-test-service
-      - metrics-service
+      ab-test-service:
+        condition: service_healthy
+      metrics-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  simulation-service:
+    build: ./simulation-service
+    environment:
+      - AB_SERVICE_URL=http://ab-test-service:3003
+      - METRICS_SERVICE_URL=http://metrics-service:3002
+      - WAVE_SIZE=5
+      - WAVE_INTERVAL_MS=3000
+      - LOG_EVENTS=true
+    depends_on:
+      ab-test-service:
+        condition: service_healthy
+      metrics-service:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

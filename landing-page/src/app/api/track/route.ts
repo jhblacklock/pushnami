@@ -21,7 +21,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const metricsRes = await fetch(`${METRICS_URL}/events`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visitorId, eventType, eventData: eventData ?? {}, experimentId, variant, pageUrl }),
+      body: JSON.stringify({
+        visitorId,
+        eventType,
+        eventData: eventData ?? {},
+        experimentId,
+        variant,
+        pageUrl,
+      }),
     });
 
     if (!metricsRes.ok) {

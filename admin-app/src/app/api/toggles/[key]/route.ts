@@ -4,7 +4,7 @@ const AB_SERVICE_URL = process.env.AB_TEST_SERVICE_URL ?? 'http://localhost:3003
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ key: string }> }
+  { params }: { params: Promise<{ key: string }> },
 ): Promise<NextResponse> {
   try {
     const { key } = await params;

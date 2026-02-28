@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 
 interface FeatureToggle {
   key: string;
@@ -22,7 +24,7 @@ export default function ToggleControl({ toggle }: ToggleControlProps) {
 
   async function handleBoolToggle() {
     const newValue = !currentValue;
-    setCurrentValue(newValue); // optimistic
+    setCurrentValue(newValue);
     startTransition(async () => {
       try {
         const res = await fetch(`/api/toggles/${encodeURIComponent(toggle.key)}`, {
@@ -31,7 +33,7 @@ export default function ToggleControl({ toggle }: ToggleControlProps) {
           body: JSON.stringify({ value: newValue }),
         });
         if (!res.ok) {
-          setCurrentValue(currentValue); // revert on failure
+          setCurrentValue(currentValue);
         }
       } catch {
         setCurrentValue(currentValue);
@@ -40,7 +42,7 @@ export default function ToggleControl({ toggle }: ToggleControlProps) {
   }
 
   async function handleStringChange(val: string) {
-    setCurrentValue(val); // optimistic
+    setCurrentValue(val);
     startTransition(async () => {
       try {
         const res = await fetch(`/api/toggles/${encodeURIComponent(toggle.key)}`, {
@@ -58,61 +60,39 @@ export default function ToggleControl({ toggle }: ToggleControlProps) {
   }
 
   return (
-    <div style={{
-      background: '#fff', borderRadius: 12,
-      border: '1px solid #e5e7eb',
-      padding: '20px 24px',
-      display: 'flex', alignItems: 'center',
-      justifyContent: 'space-between', gap: 24,
-      opacity: isPending ? 0.7 : 1,
-      transition: 'opacity 0.15s',
-    }}>
-      <div style={{ flex: 1 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-          <code style={{
-            fontSize: 14, fontWeight: 600, color: '#1e293b',
-            background: '#f1f5f9', padding: '2px 8px', borderRadius: 4,
-          }}>{toggle.key}</code>
-          {isPending && <span style={{ fontSize: 12, color: '#9ca3af' }}>Saving…</span>}
+    <div
+      className={cn(
+        'flex items-center justify-between gap-6',
+        'rounded-xl border border-border px-6 py-5',
+        'bg-card transition-opacity',
+      )}
+      style={{ opacity: isPending ? 0.7 : 1 }}
+    >
+      <div className="min-w-0 flex-1">
+        <div className="mb-1 flex items-center gap-2">
+          <code className="rounded bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-800">
+            {toggle.key}
+          </code>
+          {isPending && <span className="text-xs text-muted-foreground">Saving…</span>}
         </div>
-        <p style={{ margin: 0, fontSize: 13, color: '#6b7280' }}>{toggle.description}</p>
+        <p className="m-0 text-sm text-muted-foreground">{toggle.description}</p>
       </div>
 
       <div>
         {isBool && (
-          <button
-            onClick={handleBoolToggle}
+          <Switch
+            checked={currentValue as boolean}
+            onCheckedChange={handleBoolToggle}
             disabled={isPending}
-            style={{
-              width: 52, height: 28, borderRadius: 14,
-              border: 'none', cursor: isPending ? 'not-allowed' : 'pointer',
-              backgroundColor: currentValue ? '#2563eb' : '#d1d5db',
-              position: 'relative', transition: 'background-color 0.2s',
-              flexShrink: 0,
-            }}
             aria-label={`Toggle ${toggle.key}`}
-          >
-            <span style={{
-              position: 'absolute', top: 3,
-              left: currentValue ? 27 : 3,
-              width: 22, height: 22,
-              borderRadius: '50%', background: '#fff',
-              transition: 'left 0.2s',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
-            }} />
-          </button>
+          />
         )}
         {isString && (
           <select
             value={currentValue as string}
             disabled={isPending}
             onChange={(e) => handleStringChange(e.target.value)}
-            style={{
-              padding: '8px 12px', borderRadius: 8,
-              border: '1px solid #d1d5db', fontSize: 14,
-              background: '#fff', cursor: 'pointer',
-              fontFamily: 'inherit',
-            }}
+            className="cursor-pointer rounded-lg border border-input bg-background px-3 py-2 font-sans text-sm"
           >
             <option value="primary">primary</option>
             <option value="urgency">urgency</option>

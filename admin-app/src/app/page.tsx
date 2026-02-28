@@ -1,7 +1,4 @@
-import StatsDashboard from '@/components/StatsDashboard';
-import ExperimentCard from '@/components/ExperimentCard';
-
-export const dynamic = 'force-dynamic';
+import DashboardClient from '@/components/DashboardClient';
 
 const AB_SERVICE_URL = process.env.AB_TEST_SERVICE_URL ?? 'http://localhost:3003';
 const METRICS_SERVICE_URL = process.env.METRICS_SERVICE_URL ?? 'http://localhost:3002';
@@ -13,6 +10,12 @@ interface Experiment {
   is_active: boolean;
   variants: { id: string; weight: number }[];
   created_at: string;
+}
+
+interface FeatureToggle {
+  key: string;
+  description: string;
+  is_enabled: boolean;
 }
 
 interface StatsResponse {
@@ -30,9 +33,21 @@ async function fetchExperiments(): Promise<Experiment[]> {
   }
 }
 
+async function fetchToggles(): Promise<FeatureToggle[]> {
+  try {
+    const res = await fetch(`${AB_SERVICE_URL}/feature-toggles`, { cache: 'no-store' });
+    if (!res.ok) return [];
+    return res.json();
+  } catch {
+    return [];
+  }
+}
+
 async function fetchStats(experimentId: string): Promise<StatsResponse | null> {
   try {
-    const res = await fetch(`${METRICS_SERVICE_URL}/stats?experimentId=${experimentId}`, { cache: 'no-store' });
+    const res = await fetch(`${METRICS_SERVICE_URL}/stats?experimentId=${experimentId}`, {
+      cache: 'no-store',
+    });
     if (!res.ok) return null;
     return res.json();
   } catch {
@@ -41,38 +56,23 @@ async function fetchStats(experimentId: string): Promise<StatsResponse | null> {
 }
 
 export default async function DashboardPage() {
-  const experiments = await fetchExperiments();
+  const [experiments, toggles] = await Promise.all([fetchExperiments(), fetchToggles()]);
   const statsResults = await Promise.all(experiments.map((e) => fetchStats(e.id)));
-  const statsMap = Object.fromEntries(
-    experiments.map((e, i) => [e.id, statsResults[i]])
-  );
+  const initialStats = Object.fromEntries(experiments.map((e, i) => [e.id, statsResults[i]]));
 
   return (
     <div>
-      <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#111827', margin: '0 0 4px' }}>
+      <div className="mb-6">
+        <h1 className="mb-1 text-balance text-3xl font-bold text-gray-900">
           Experiments Dashboard
         </h1>
-        <p style={{ color: '#6b7280', margin: 0 }}>
-          Monitor A/B test performance across all active experiments.
+        <p className="text-sm text-gray-500">
+          Variant performance updates every 5 s. Winner requires &gt;100 visitors and &gt;5% lift vs
+          control.
         </p>
       </div>
 
-      {experiments.length === 0 ? (
-        <div style={{
-          background: '#fff', borderRadius: 12, padding: 48,
-          textAlign: 'center', color: '#6b7280', border: '1px solid #e5e7eb',
-        }}>
-          No experiments found. Check that the A/B Test Service is running.
-        </div>
-      ) : (
-        experiments.map((exp) => (
-          <div key={exp.id} style={{ marginBottom: 32 }}>
-            <ExperimentCard experiment={exp} />
-            <StatsDashboard stats={statsMap[exp.id]} experimentId={exp.id} />
-          </div>
-        ))
-      )}
+      <DashboardClient experiments={experiments} toggles={toggles} initialStats={initialStats} />
     </div>
   );
 }

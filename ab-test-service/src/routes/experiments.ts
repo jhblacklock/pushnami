@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import pool from '../db/pool';
+import redis from '../db/redis';
 
 const router = Router();
 
@@ -78,6 +79,7 @@ router.patch('/:id', async (req: Request, res: Response, next: NextFunction): Pr
       res.status(404).json({ error: 'Experiment not found' });
       return;
     }
+    redis.del('exp:' + req.params.id).catch(() => {});
     res.json(result.rows[0]);
   } catch (err) {
     if (err instanceof z.ZodError) {
