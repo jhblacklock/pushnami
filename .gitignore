@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+*.tsbuildinfo
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+.env*.local
+
+# IDE
+.DS_Store
+
+# Claude / agent tooling
+.claude/
+.agents/
+skills-lock.json

@@ -17,6 +17,7 @@ CREATE INDEX idx_events_experiment_id ON events(experiment_id);
 CREATE INDEX idx_events_variant       ON events(variant);
 CREATE INDEX idx_events_event_type    ON events(event_type);
 CREATE INDEX idx_events_created_at    ON events(created_at);
+CREATE INDEX idx_events_experiment_variant_type ON events(experiment_id, variant, event_type);
 
 -- Create ab_test_db
 \c postgres;

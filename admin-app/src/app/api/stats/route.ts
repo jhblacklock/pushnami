@@ -13,7 +13,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
     const res = await fetch(
       `${METRICS_SERVICE_URL}/stats?experimentId=${encodeURIComponent(experimentId)}`,
-      { cache: 'no-store' }
+      { cache: 'no-store' },
     );
 
     const data = await res.json();

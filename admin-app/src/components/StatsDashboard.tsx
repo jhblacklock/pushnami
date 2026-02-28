@@ -1,4 +1,11 @@
-import type { CSSProperties } from 'react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
 interface StatsResponse {
   experimentId: string;
@@ -13,84 +20,49 @@ interface StatsDashboardProps {
 export default function StatsDashboard({ stats, experimentId }: StatsDashboardProps) {
   if (!stats || Object.keys(stats.variants).length === 0) {
     return (
-      <div style={{
-        background: '#fff', borderRadius: 12, padding: 32,
-        border: '1px solid #e5e7eb', color: '#6b7280',
-        textAlign: 'center', marginTop: 12,
-      }}>
+      <p className="m-0 text-sm text-muted-foreground">
         No data yet for <strong>{experimentId}</strong>. Visit the landing page to generate events.
-      </div>
+      </p>
     );
   }
 
   const allEventTypes = Array.from(
-    new Set(Object.values(stats.variants).flatMap((v) => Object.keys(v.events)))
+    new Set(Object.values(stats.variants).flatMap((v) => Object.keys(v.events))),
   ).sort();
 
   const variantNames = Object.keys(stats.variants).sort();
 
   return (
-    <div style={{
-      background: '#fff', borderRadius: 12,
-      border: '1px solid #e5e7eb', overflow: 'hidden', marginTop: 12,
-    }}>
-      <div style={{ padding: '16px 24px', borderBottom: '1px solid #e5e7eb', background: '#f8fafc' }}>
-        <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: '#374151' }}>
-          Event Statistics
-        </h3>
-      </div>
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: '#f9fafb' }}>
-              <th style={thStyle}>Metric</th>
-              {variantNames.map((v) => (
-                <th key={v} style={{ ...thStyle, textTransform: 'capitalize' }}>
-                  {v}
-                  <span style={{
-                    display: 'block', fontSize: 11, fontWeight: 400,
-                    color: '#9ca3af', marginTop: 2,
-                  }}>
-                    {stats.variants[v].total_visitors} visitors
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {allEventTypes.map((evt, i) => (
-              <tr key={evt} style={{ background: i % 2 === 0 ? '#fff' : '#f9fafb' }}>
-                <td style={tdStyle}>
-                  <code style={{ fontSize: 13, background: '#f3f4f6', padding: '2px 6px', borderRadius: 4 }}>
-                    {evt}
-                  </code>
-                </td>
-                {variantNames.map((v) => (
-                  <td key={v} style={{ ...tdStyle, textAlign: 'center', fontWeight: 600 }}>
-                    {stats.variants[v].events[evt] ?? 0}
-                  </td>
-                ))}
-              </tr>
+    <div className="overflow-x-auto">
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-muted/50">
+            <TableHead className="font-semibold">Metric</TableHead>
+            {variantNames.map((v) => (
+              <TableHead key={v} className="font-semibold capitalize">
+                {v}
+                <span className="mt-0.5 block text-[11px] font-normal text-muted-foreground">
+                  {stats.variants[v].total_visitors} visitors
+                </span>
+              </TableHead>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {allEventTypes.map((evt, i) => (
+            <TableRow key={evt} className={i % 2 === 0 ? 'bg-background' : 'bg-muted/30'}>
+              <TableCell>
+                <code className="rounded bg-muted px-1.5 py-0.5 text-[13px]">{evt}</code>
+              </TableCell>
+              {variantNames.map((v) => (
+                <TableCell key={v} className="text-center font-semibold tabular-nums">
+                  {stats.variants[v].events[evt] ?? 0}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }
-
-const thStyle: CSSProperties = {
-  padding: '12px 20px',
-  textAlign: 'left',
-  fontSize: 13,
-  fontWeight: 600,
-  color: '#374151',
-  borderBottom: '1px solid #e5e7eb',
-};
-
-const tdStyle: CSSProperties = {
-  padding: '12px 20px',
-  fontSize: 14,
-  color: '#374151',
-  borderBottom: '1px solid #f3f4f6',
-};

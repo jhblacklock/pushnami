@@ -23,9 +23,8 @@ export default async function Home() {
   ]);
 
   const showSocialProof = toggles['show_social_proof'] === true;
-  const ctaButtonVariant = typeof toggles['cta_button_variant'] === 'string'
-    ? toggles['cta_button_variant']
-    : 'primary';
+  const ctaButtonVariant =
+    typeof toggles['cta_button_variant'] === 'string' ? toggles['cta_button_variant'] : 'primary';
   const enableExitIntent = toggles['enable_exit_intent_modal'] === true;
 
   return (
@@ -36,9 +35,7 @@ export default async function Home() {
         experimentId="hero_test"
         isNewVisitor={isNewVisitor}
       />
-      {enableExitIntent && (
-        <ExitIntentModal variant={variant} experimentId="hero_test" />
-      )}
+      {enableExitIntent && <ExitIntentModal variant={variant} experimentId="hero_test" />}
       <main style={{ fontFamily: 'system-ui, sans-serif', margin: 0, padding: 0 }}>
         <HeroSection variant={variant} ctaVariant={ctaButtonVariant} experimentId="hero_test" />
         {showSocialProof && <SocialProof />}

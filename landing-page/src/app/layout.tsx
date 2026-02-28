@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Pushnami — Build Something Great',
@@ -8,9 +9,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, padding: 0, backgroundColor: '#f9fafb' }}>
-        {children}
-      </body>
+      <body className="min-h-screen bg-gray-50 antialiased">{children}</body>
     </html>
   );
 }

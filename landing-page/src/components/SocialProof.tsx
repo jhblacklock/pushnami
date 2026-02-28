@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+
 const testimonials = [
   {
     name: 'Sarah K.',
@@ -21,35 +23,32 @@ const testimonials = [
 
 export default function SocialProof() {
   return (
-    <section style={{ padding: '64px 24px', background: '#fff' }}>
-      <div style={{ maxWidth: 960, margin: '0 auto' }}>
-        <h2 style={{ textAlign: 'center', fontSize: '1.75rem', fontWeight: 700, marginBottom: 8, color: '#111827' }}>
+    <section className="bg-white px-6 py-16">
+      <div className="mx-auto max-w-[960px]">
+        <h2 className="mb-2 text-balance text-center text-3xl font-bold text-gray-900">
           Trusted by builders worldwide
         </h2>
-        <p style={{ textAlign: 'center', color: '#6b7280', marginBottom: 48, fontSize: '1rem' }}>
+        <p className="mb-12 text-center text-base text-gray-500">
           Join thousands of teams who ship faster with Pushnami
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 24 }}>
+        <div
+          className="grid gap-6"
+          style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}
+        >
           {testimonials.map((t) => (
-            <div key={t.name} style={{
-              background: '#f9fafb',
-              borderRadius: 12,
-              padding: 28,
-              border: '1px solid #e5e7eb',
-            }}>
-              <p style={{ color: '#374151', lineHeight: 1.6, marginBottom: 20, fontStyle: 'italic' }}>
-                &ldquo;{t.text}&rdquo;
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{
-                  width: 40, height: 40, borderRadius: '50%',
-                  background: '#2563eb', color: '#fff',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontWeight: 700, fontSize: 14,
-                }}>{t.avatar}</div>
+            <div key={t.name} className="rounded-xl border border-gray-200 bg-gray-50 p-7">
+              <p className="mb-5 italic leading-relaxed text-gray-700">&ldquo;{t.text}&rdquo;</p>
+              <div className="flex items-center gap-3">
+                <div className={cn(
+                  'flex h-10 w-10 shrink-0 items-center justify-center',
+                  'rounded-full bg-blue-600',
+                  'text-sm font-bold text-white',
+                )}>
+                  {t.avatar}
+                </div>
                 <div>
-                  <div style={{ fontWeight: 600, color: '#111827', fontSize: 14 }}>{t.name}</div>
-                  <div style={{ color: '#6b7280', fontSize: 13 }}>{t.role}</div>
+                  <div className="text-sm font-semibold text-gray-900">{t.name}</div>
+                  <div className="text-xs text-gray-500">{t.role}</div>
                 </div>
               </div>
             </div>

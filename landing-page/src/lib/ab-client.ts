@@ -12,12 +12,12 @@ export interface FeatureToggle {
 
 export async function getVariantAssignment(
   visitorId: string,
-  experimentId: string
+  experimentId: string,
 ): Promise<string> {
   try {
     const res = await fetch(
       `${AB_SERVICE_URL}/assign?visitorId=${encodeURIComponent(visitorId)}&experimentId=${encodeURIComponent(experimentId)}`,
-      { cache: 'no-store' }
+      { cache: 'no-store' },
     );
     if (!res.ok) return 'control';
     const data: AssignmentResult = await res.json();

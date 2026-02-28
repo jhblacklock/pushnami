@@ -1,4 +1,5 @@
 import ToggleControl from '@/components/ToggleControl';
+import { Card, CardContent } from '@/components/ui/card';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,24 +27,21 @@ export default async function TogglesPage() {
 
   return (
     <div>
-      <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#111827', margin: '0 0 4px' }}>
-          Feature Toggles
-        </h1>
-        <p style={{ color: '#6b7280', margin: 0 }}>
+      <div className="mb-8">
+        <h1 className="mb-1 text-balance text-3xl font-bold text-gray-900">Feature Toggles</h1>
+        <p className="text-sm text-gray-500">
           Control landing page features in real time. Changes take effect on next page load.
         </p>
       </div>
 
       {toggles.length === 0 ? (
-        <div style={{
-          background: '#fff', borderRadius: 12, padding: 48,
-          textAlign: 'center', color: '#6b7280', border: '1px solid #e5e7eb',
-        }}>
-          No feature toggles found. Check that the A/B Test Service is running.
-        </div>
+        <Card>
+          <CardContent className="py-12 text-center text-muted-foreground">
+            No feature toggles found. Check that the A/B Test Service is running.
+          </CardContent>
+        </Card>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="flex flex-col gap-4">
           {toggles.map((toggle) => (
             <ToggleControl key={toggle.key} toggle={toggle} />
           ))}

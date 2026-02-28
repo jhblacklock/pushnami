@@ -1,4 +1,10 @@
 import rateLimit from 'express-rate-limit';
+import { RedisStore } from 'rate-limit-redis';
+import type { RedisReply } from 'rate-limit-redis';
+import redis from '../db/redis';
+
+const sendCommand = (...args: string[]): Promise<RedisReply> =>
+  redis.call(args[0], args.slice(1)) as Promise<RedisReply>;
 
 export const eventsLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -6,6 +12,7 @@ export const eventsLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },
+  store: new RedisStore({ sendCommand, prefix: 'rl:events:' }),
 });
 
 export const statsLimiter = rateLimit({
@@ -14,4 +21,5 @@ export const statsLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },
+  store: new RedisStore({ sendCommand, prefix: 'rl:stats:' }),
 });
